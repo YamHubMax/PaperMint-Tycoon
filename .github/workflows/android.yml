@@ -1,0 +1,38 @@
+
+name: Build PaperMint Tycoon APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract game project
+        run: |
+          unzip -q PaperMint_Tycoon_Android_Starter.zip -d unpacked
+          cp -a unpacked/PaperMintTycoon/. .
+          mkdir -p build
+
+      - name: Compile Android APK
+        run: |
+          godot --headless --path . \
+            --export-debug "Android" \
+            build/PaperMint_Tycoon.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PaperMint-Tycoon-APK
+          path: build/PaperMint_Tycoon.apk
+          if-no-files-found: error
